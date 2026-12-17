@@ -4,7 +4,7 @@ Proposta de redesign para uma boutique de moda masculina, com catálogo, curador
 
 ## Recursos
 
-- Página inicial editorial, coleções e destaques.
+- Página inicial com apresentação textual e acesso às coleções.
 - Catálogo com 249 referências fornecidas no HTML original.
 - Busca por nome, marca e código; filtros de categoria/marca; carregamento em lotes.
 - Detalhes do produto com seleção de tamanho e link contextualizado para o WhatsApp.
@@ -19,7 +19,7 @@ styles.css       estilos e responsividade
 catalog.js       dados dos produtos
 app.js           filtros, detalhes, seleção e WhatsApp
 assets/
-  editorial/     imagens da home
+  editorial/     imagens arquivadas, sem uso na página
   products/      imagens do catálogo e versões para detalhes
 ```
 
@@ -43,7 +43,6 @@ O projeto é estático e pode ser hospedado em GitHub Pages ou outro provedor de
 - Os dados do catálogo ficam em catalog.js; cada referência possui imagem e imagem de detalhes.
 - Confirme autorização para publicar as fotografias e utilizar as marcas citadas no catálogo. Esta proposta não verifica originalidade, procedência, disponibilidade ou direitos de uso.
 - Confirme nomes, tamanhos disponíveis, pagamento, prazos, informações da empresa e condições de trocas. Os tamanhos são sugestões de consulta, não estoque confirmado.
-- A fotografia editorial, quando usada, é ilustrativa; não representa comprovação de produto disponível.
 - Inclua as informações legais e políticas aplicáveis à operação antes de uso comercial.
 - Não há integração de estoque, analytics ou backend nesta versão. A lista de interesses fica somente no navegador do visitante.
 - Este repositório deve permanecer privado até o responsável aprovar conteúdo e uso de imagens/marcas. Nenhuma licença de redistribuição de material de terceiros é concedida neste projeto.

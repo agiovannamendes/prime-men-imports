@@ -9,7 +9,6 @@ const CATEGORIES = ['Todos','Polos','Camisetas','Inverno','Tênis','Tênis de gr
 const categoryCards = [
  ['Polos','LM-001'],['Camisetas','LM-200'],['Tênis','LM-024'],['Inverno','LM-249'],['Relógios','LM-060'],['Tênis de grife','LM-216']
 ];
-const featuredIds = ['LM-001','LM-249','LM-100','LM-060'];
 const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const escape = text => String(text).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const wa = msg => 'https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(msg);
@@ -54,7 +53,6 @@ function renderCatalog(){
  $('catalog-grid').innerHTML=products.slice(0,limit).map(card).join('')||'<p class="empty">Nenhum produto encontrado. Tente outro termo ou limpe os filtros.</p>';
  $('load-more').hidden=products.length<=limit;
 }
-function renderFeatured(){ $('featured-grid').innerHTML=featuredIds.map(id=>byId.get(id)).filter(Boolean).map(card).join(''); }
 function choose(cat,scroll=true){
  if(!CATEGORIES.includes(cat)) return;
  category=cat;limit=PAGE_SIZE;
@@ -114,4 +112,4 @@ $('favorites-toggle').addEventListener('click',()=>{renderFavorites();$('favorit
 $('favorite-whatsapp').addEventListener('click',e=>{if(!Object.keys(saved).length)e.preventDefault()});
 for(const id of ['favorite-dialog','product-dialog']) $(id).addEventListener('click',e=>{if(e.target===$(id)){const r=$(id).getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$(id).close()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-setContactLinks();renderCategories();renderBrands();renderFeatured();renderCatalog();updateFavoriteUI();
+setContactLinks();renderCategories();renderBrands();renderCatalog();updateFavoriteUI();

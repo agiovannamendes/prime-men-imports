@@ -34,6 +34,13 @@ run("toggleSave('LM-249')");assert.equal(elem('favorite-count').textContent,0);
 const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/);
 assert.ok(hero);
 assert.doesNotMatch(hero[1], /<(img|picture)\b/i);
-assert.match(hero[1], /href="#catalogo"/);
+assert.ok(hero[1].includes('<h1>O estilo está nos <em>detalhes</em>.</h1>'));
+assert.ok(hero[1].includes('Do essencial ao visual completo. Descubra uma seleção de moda masculina, calçados e acessórios que traduzem sua identidade.'));
+assert.match(hero[1], /href="#catalogo"[^>]*>Explorar coleção<\/a>/);
+assert.doesNotMatch(html, /featured-grid|destaques|Peças em destaque|Inspiração Prime Men|editorial/i);
+assert.equal(nodes.has('featured-grid'), false);
+for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+  assert.ok(html.includes('id="' + target + '"'), 'Destino ausente: ' + target);
+}
 
 console.log('OK: 249 referências, 498 imagens, filtros, busca, seleção e link contextualizado.');
