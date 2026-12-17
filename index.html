@@ -17,7 +17,7 @@
   <button class="icon-button menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="navigation" aria-label="Abrir menu">☰</button>
   <a class="wordmark" href="#inicio" aria-label="Prime Men Imports — início"><span>PRIME MEN</span><small>IMPORTS</small></a>
   <nav id="navigation" class="navigation" aria-label="Menu principal">
-    <a href="#inicio">Início</a><a href="#categorias">Coleções</a><a href="#catalogo" data-category="Todos">Catálogo</a><a href="#atendimento">Como comprar</a>
+    <a href="#inicio">Início</a><a href="#catalogo">Catálogo</a><a href="#atendimento">Como comprar</a>
   </nav>
   <div class="header-actions">
     <button class="icon-button" id="search-toggle" aria-label="Pesquisar produtos"><span class="search-icon"></span></button>
@@ -31,26 +31,31 @@
       <p class="eyebrow light">PRIME MEN IMPORTS</p>
       <h1>O estilo está nos <em>detalhes</em>.</h1>
       <p>Do essencial ao visual completo. Descubra uma seleção de moda masculina, calçados e acessórios que traduzem sua identidade.</p>
-      <a class="button light-button" href="#catalogo" data-category="Todos">Explorar coleção</a>
+      <a class="button light-button" href="#catalogo">Explorar coleção</a>
     </div>
   </section>
   <section class="service-strip" aria-label="Diferenciais">
     <div><span>01</span> Curadoria de produtos</div><div><span>02</span> Atendimento personalizado</div><div><span>03</span> Encomendas sob consulta</div>
   </section>
-  <section class="section categories-section" id="categorias">
-    <div class="section-heading"><div><p class="eyebrow">ENCONTRE SEU ESTILO</p><h2>Explore as coleções.</h2></div><a href="#catalogo" data-category="Todos" class="text-link">Ver catálogo completo ↗</a></div>
-    <div class="categories-grid" id="categories-grid"></div>
-  </section>
-  <section class="section catalog-section" id="catalogo">
-    <div class="section-heading"><div><p class="eyebrow">A COLEÇÃO</p><h2>Seu próximo favorito.</h2><p class="muted">Valores e disponibilidade sob consulta.</p></div></div>
+  <section class="section catalog-section" id="catalogo" aria-labelledby="categorias">
+    <div class="catalog-heading">
+      <h2 id="categorias">Explore as coleções.</h2>
+      <div class="carousel-controls">
+        <button id="previous-category" aria-label="Categorias anteriores" aria-controls="categories-grid" disabled>‹</button>
+        <button id="next-category" aria-label="Próximas categorias" aria-controls="categories-grid">›</button>
+      </div>
+    </div>
+    <div class="categories-grid" id="categories-grid" role="group" aria-label="Filtrar por categoria"></div>
     <div class="catalog-tools">
-      <div class="category-filters" id="category-filters" aria-label="Filtrar categoria"></div>
       <div class="filter-bottom">
         <label class="search-field"><span class="search-icon"></span><input id="search" type="search" placeholder="Buscar modelo, marca ou código" aria-label="Buscar produtos"></label>
         <label class="brand-field"><span>Marca</span><select id="brand" aria-label="Filtrar por marca"><option value="">Todas</option></select></label>
         <button class="text-link reset-button" id="reset">Limpar filtros</button>
       </div>
-      <p id="result-count" class="muted results" aria-live="polite"></p>
+      <div class="results">
+        <p id="result-count" class="muted" aria-live="polite"></p>
+        <p class="muted">Valores e disponibilidade sob consulta.</p>
+      </div>
     </div>
     <div class="product-grid" id="catalog-grid"></div>
     <div class="load-area"><button class="button outline-button" id="load-more">Carregar mais produtos</button></div>
@@ -70,7 +75,7 @@
     </div>
   </section>
 </main>
-<footer class="footer"><div class="footer-main"><div><a class="wordmark footer-wordmark" href="#inicio"><span>PRIME MEN</span><small>IMPORTS</small></a><p>Moda masculina, calçados e acessórios.<br>Curadoria e atendimento personalizado.</p></div><div><h3>Explore</h3><a href="#categorias">Coleções</a><a href="#catalogo">Catálogo</a><a href="#atendimento">Como comprar</a></div><div><h3>Atendimento</h3><a data-contact href="#">WhatsApp ↗</a><p>Pix, débito e crédito<br>Encomendas sob consulta</p></div></div><div class="footer-bottom"><span>© Prime Men Imports</span><span>Vitrine digital · Não realizamos pagamentos neste site.</span></div></footer>
+<footer class="footer"><div class="footer-main"><div><a class="wordmark footer-wordmark" href="#inicio"><span>PRIME MEN</span><small>IMPORTS</small></a><p>Moda masculina, calçados e acessórios.<br>Curadoria e atendimento personalizado.</p></div><div><h3>Explore</h3><a href="#catalogo">Catálogo</a><a href="#atendimento">Como comprar</a></div><div><h3>Atendimento</h3><a data-contact href="#">WhatsApp ↗</a><p>Pix, débito e crédito<br>Encomendas sob consulta</p></div></div><div class="footer-bottom"><span>© Prime Men Imports</span><span>Vitrine digital · Não realizamos pagamentos neste site.</span></div></footer>
 <a class="float-contact" data-contact href="#" aria-label="Falar pelo WhatsApp">WhatsApp ↗</a>
 <dialog id="product-dialog" class="product-dialog"><button class="close-dialog" data-close="product-dialog" aria-label="Fechar detalhes">×</button><div id="product-detail"></div></dialog>
 <dialog id="favorite-dialog" class="favorite-dialog"><button class="close-dialog" data-close="favorite-dialog" aria-label="Fechar lista">×</button><p class="eyebrow">PRIME MEN</p><h2>Minha seleção</h2><p class="muted">Salve suas peças e consulte todas em um único atendimento.</p><div id="favorite-list"></div><a id="favorite-whatsapp" class="button dark-button" href="#" target="_blank" rel="noopener noreferrer">Consultar minha seleção ↗</a></dialog>

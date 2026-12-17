@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const root=path.resolve(__dirname,'..');
-const catalogContext={window:{}};
+const catalogContext={window:{addEventListener(){}}};
 vm.createContext(catalogContext);
 vm.runInContext(fs.readFileSync(path.join(root,'catalog.js'),'utf8'),catalogContext);
 const products=catalogContext.window.PRIME_CATALOG;
@@ -16,15 +16,55 @@ for(const p of products){
 }
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const nodes=new Map();
-function elem(id){if(!nodes.has(id))nodes.set(id,{value:'',innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{add(){},remove(){},toggle(){return true},contains(){return false}},setAttribute(){},addEventListener(){},querySelectorAll(){return[]},scrollIntoView(){},focus(){},showModal(){},close(){}});return nodes.get(id)}
+function elem(id){if(!nodes.has(id))nodes.set(id,{value:'',innerHTML:'',textContent:'',hidden:false,dataset:{},classList:{add(){},remove(){},toggle(){return true},contains(){return false}},setAttribute(){},listeners:{},addEventListener(type,fn){this.listeners[type]=fn},querySelectorAll(){return this.children||[]},scrollIntoView(){},focus(){},showModal(){},close(){}});return nodes.get(id)}
 const ctx={window:catalogContext.window,document:{getElementById:elem,querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},console,setTimeout:()=>0,clearTimeout(){}};
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(root,'app.js'),'utf8'),ctx);
 function run(s){return vm.runInContext(s,ctx)}
 assert.equal(run('filtered().length'),249);
 assert.match(elem('result-count').textContent,/Exibindo 24/);
-run("choose('Polos',false)");assert.equal(run('filtered().length'),24);
-run("choose('Todos',false)");elem('search').value='prada';assert.equal(run('filtered().length'),1);
+const carousel=elem('categories-grid');
+carousel.children=Array.from(carousel.innerHTML.matchAll(/data-category="([^"]+)"/g), ([,category],i)=>({
+ dataset:{category},offsetLeft:i*120,scrollIntoView(){},
+ setAttribute(key,value){this[key]=value}
+}));
+assert.equal(carousel.children.length,10);
+carousel.clientWidth=360;
+carousel.scrollBy=({left})=>{carousel.scrollLeft+=left};
+carousel.scrollLeft=0;
+elem('next-category').listeners.click();
+assert.equal(carousel.scrollLeft,240);
+elem('previous-category').listeners.click();
+assert.equal(carousel.scrollLeft,0);
+assert.doesNotMatch(html,/category-filters|Ver catálogo completo|Seu próximo favorito|Encontre seu estilo/i);
+assert.equal((html.match(/Explore as coleções\.<\/h2>/g)||[]).length,1);
+assert.deepEqual(new Set(run('categoryCards.keys()')),new Set(products.map(p=>p.category)));
+for(const [cat,id] of run('categoryCards')){
+ assert.equal(products.find(p=>p.id===id).category,cat);
+ assert.ok(elem('categories-grid').innerHTML.includes('data-category="'+cat+'"'));
+ run('choose('+JSON.stringify(cat)+')');
+ assert.deepEqual(carousel.children.filter(b=>b['aria-pressed']==='true').map(b=>b.dataset.category),[cat]);
+ const count=products.filter(p=>p.category===cat).length;
+ assert.equal(run('filtered().length'),count);
+ assert.ok(elem('result-count').textContent.startsWith(count+' '));
+ assert.equal(elem('load-more').hidden,count<=24);
+}
+elem('search').value='LM-001';
+elem('brand').value=products[0].brand;
+run("choose('Polos')");
+assert.equal(elem('brand').value,products[0].brand);
+assert.equal(run('filtered().length'),1);
+run("choose('Chuteiras')");
+assert.equal(elem('search').value,'LM-001');
+assert.equal(elem('brand').value,'');
+assert.equal(run('filtered().length'),0);
+elem('reset').listeners.click();
+assert.equal(run('filtered().length'),249);
+assert.equal(elem('load-more').hidden,false);
+elem('load-more').listeners.click();
+assert.match(elem('result-count').textContent,/Exibindo 48/);
+run("choose('Polos')");assert.equal(run('filtered().length'),24);
+run("choose('Todos')");elem('search').value='prada';assert.equal(run('filtered().length'),1);
 elem('search').value='tenis';assert.ok(run('filtered().length')>100);
 elem('search').value='LM-249';assert.equal(run('filtered()[0].name'),'Jaqueta Prada');
 elem('search').value='';elem('brand').value='Rolex';assert.equal(run('filtered().length'),7);
