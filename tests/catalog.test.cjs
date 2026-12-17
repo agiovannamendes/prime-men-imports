@@ -31,6 +31,9 @@ elem('search').value='';elem('brand').value='Rolex';assert.equal(run('filtered()
 elem('brand').value='';run("toggleSave('LM-249')");assert.equal(elem('favorite-count').textContent,1);
 assert.match(decodeURIComponent(elem('favorite-whatsapp').href),/Jaqueta Prada/);
 run("toggleSave('LM-249')");assert.equal(elem('favorite-count').textContent,0);
-assert.match(html,/assets\/editorial\/campaign.webp/);
-assert.ok(fs.existsSync(path.join(root,'assets/editorial/campaign.webp')));
+const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/);
+assert.ok(hero);
+assert.doesNotMatch(hero[1], /<(img|picture)\b/i);
+assert.match(hero[1], /href="#catalogo"/);
+
 console.log('OK: 249 referências, 498 imagens, filtros, busca, seleção e link contextualizado.');
