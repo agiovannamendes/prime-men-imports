@@ -103,3 +103,8 @@ for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
 }
 
 console.log('OK: 249 referências, 498 imagens, filtros, busca, seleção e link contextualizado.');
+
+for(const file of ['app.js','styles.css']){
+ const hash=require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
+ assert.ok(html.includes('"'+file+'?v='+hash.slice(0,12)+'"'), 'Atualize a versão de '+file+' em index.html para '+hash.slice(0,12));
+}
