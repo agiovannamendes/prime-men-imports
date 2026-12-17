@@ -28,7 +28,10 @@ carousel.children=Array.from(carousel.innerHTML.matchAll(/data-category="([^"]+)
  dataset:{category},offsetLeft:i*120,scrollIntoView(){},
  setAttribute(key,value){this[key]=value}
 }));
-assert.equal(carousel.children.length,10);
+assert.equal(carousel.children.length,9);
+assert.equal(carousel.children[0].dataset.category,'Polos');
+assert.doesNotMatch(carousel.innerHTML,/Todos|aria-pressed="true"/);
+assert.equal((carousel.innerHTML.match(/aria-pressed="false"/g)||[]).length,9);
 carousel.clientWidth=360;
 carousel.scrollBy=({left})=>{carousel.scrollLeft+=left};
 carousel.scrollLeft=0;
@@ -48,23 +51,39 @@ for(const [cat,id] of run('categoryCards')){
  assert.equal(run('filtered().length'),count);
  assert.ok(elem('result-count').textContent.startsWith(count+' '));
  assert.equal(elem('load-more').hidden,count<=24);
+ run('choose('+JSON.stringify(cat)+')');
+ assert.ok(carousel.children.every(b=>b['aria-pressed']==='false'));
+ assert.equal(run('filtered().length'),249);
+ assert.match(elem('result-count').textContent,/249 produtos encontrados · Exibindo 24/);
 }
 elem('search').value='LM-001';
 elem('brand').value=products[0].brand;
 run("choose('Polos')");
 assert.equal(elem('brand').value,products[0].brand);
 assert.equal(run('filtered().length'),1);
+run("choose('Polos')");
+assert.equal(run('category'),null);
+assert.equal(elem('search').value,'LM-001');
+assert.equal(elem('brand').value,products[0].brand);
+assert.equal(run('filtered().length'),1);
 run("choose('Chuteiras')");
 assert.equal(elem('search').value,'LM-001');
 assert.equal(elem('brand').value,'');
 assert.equal(run('filtered().length'),0);
+carousel.scrollLeft=480;
 elem('reset').listeners.click();
+assert.equal(carousel.scrollLeft,0);
+assert.ok(carousel.children.every(b=>b['aria-pressed']==='false'));
+assert.equal(elem('search').value,'');
+assert.equal(elem('brand').value,'');
 assert.equal(run('filtered().length'),249);
 assert.equal(elem('load-more').hidden,false);
 elem('load-more').listeners.click();
 assert.match(elem('result-count').textContent,/Exibindo 48/);
 run("choose('Polos')");assert.equal(run('filtered().length'),24);
-run("choose('Todos')");elem('search').value='prada';assert.equal(run('filtered().length'),1);
+run("choose('Polos')");
+assert.match(elem('result-count').textContent,/249 produtos encontrados · Exibindo 24/);
+elem('search').value='prada';assert.equal(run('filtered().length'),1);
 elem('search').value='tenis';assert.ok(run('filtered().length')>100);
 elem('search').value='LM-249';assert.equal(run('filtered()[0].name'),'Jaqueta Prada');
 elem('search').value='';elem('brand').value='Rolex';assert.equal(run('filtered().length'),7);

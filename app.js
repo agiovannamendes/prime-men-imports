@@ -10,7 +10,6 @@ const categoryCards = new Map([
  ['Tênis','LM-024'],['Tênis de grife','LM-216'],['Relógios','LM-060'],
  ['Bermudas','LM-168'],['Chuteiras','LM-074'],['Chinelos','LM-150']
 ]);
-const CATEGORIES = ['Todos', ...categoryCards.keys()];
 const carousel = $('categories-grid');
 const normalize = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const escape = text => String(text).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -21,7 +20,7 @@ try {
  const raw=JSON.parse(localStorage.getItem('prime-men-selection-v1')||'{}');
  if(raw && typeof raw==='object'&&!Array.isArray(raw)) for(const [id,size] of Object.entries(raw)) if(byId.has(id)&&sizesFor(byId.get(id)).includes(size)) saved[id]=size;
 } catch(e){}
-let category='Todos', limit=PAGE_SIZE, detailId=null, selectedSizes={}, toastTimer;
+let category=null, limit=PAGE_SIZE, detailId=null, selectedSizes={}, toastTimer;
 const saveState=()=>{try{localStorage.setItem('prime-men-selection-v1',JSON.stringify(saved));}catch(e){}};
 function setContactLinks(){
  document.querySelectorAll('[data-contact]').forEach(a=>{
@@ -44,22 +43,21 @@ function moveCarousel(direction){
  carousel.scrollBy({left:direction*step*Math.max(1,Math.floor(carousel.clientWidth/step)-1)});
 }
 function renderCategories(){
- const photo=cat=>'<img src="'+byId.get(categoryCards.get(cat)).image+'" alt="" decoding="async" width="650" height="650">';
- carousel.innerHTML=CATEGORIES.map(cat=>{
-  const images=cat==='Todos' ? ['Polos','Relógios','Tênis','Inverno'].map(photo).join('') : photo(cat);
-  return '<button class="category-card" data-category="'+escape(cat)+'" aria-pressed="'+(cat===category)+'"><span class="category-image">'+images+'</span><span class="category-label">'+escape(cat)+'</span></button>';
+ carousel.innerHTML=Array.from(categoryCards,([cat,id])=>{
+  const image='<img src="'+byId.get(id).image+'" alt="" decoding="async" width="650" height="650">';
+  return '<button class="category-card" data-category="'+escape(cat)+'" aria-pressed="'+(cat===category)+'"><span class="category-image">'+image+'</span><span class="category-label">'+escape(cat)+'</span></button>';
  }).join('');
  updateCarousel();
 }
 function renderBrands(){
  const select=$('brand'), previous=select.value;
- const brands=[...new Set(catalog.filter(p=>category==='Todos'||p.category===category).map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ const brands=[...new Set(catalog.filter(p=>category===null||p.category===category).map(p=>p.brand))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
  select.innerHTML='<option value="">Todas as marcas</option>'+brands.map(b=>'<option value="'+escape(b)+'">'+escape(b)+'</option>').join('');
  select.value=brands.includes(previous)?previous:'';
 }
 function filtered(){
  const terms=normalize($('search').value).trim().split(/\s+/).filter(Boolean), brand=$('brand').value;
- return catalog.filter(p=>(category==='Todos'||p.category===category)&&(!brand||p.brand===brand)&&terms.every(t=>normalize(p.name+' '+p.brand+' '+p.category+' '+p.id).includes(t)));
+ return catalog.filter(p=>(category===null||p.category===category)&&(!brand||p.brand===brand)&&terms.every(t=>normalize(p.name+' '+p.brand+' '+p.category+' '+p.id).includes(t)));
 }
 function renderCatalog(){
  const products=filtered();
@@ -68,8 +66,8 @@ function renderCatalog(){
  $('load-more').hidden=products.length<=limit;
 }
 function choose(cat){
- if(!CATEGORIES.includes(cat)) return;
- category=cat;limit=PAGE_SIZE;
+ if(cat!==null && !categoryCards.has(cat)) return;
+ category=category===cat ? null : cat;limit=PAGE_SIZE;
  carousel.querySelectorAll('[data-category]').forEach(button=>{
   const active=button.dataset.category===category;
   button.setAttribute('aria-pressed',String(active));
@@ -79,7 +77,8 @@ function choose(cat){
 }
 function resetFilters(){
  $('brand').value='';$('search').value='';
- choose('Todos');
+ choose(null);
+ carousel.scrollLeft=0;
 }
 function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2200);}
 function updateFavoriteUI(){
